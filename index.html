@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Inducción y Reinducción | Alcaldía de Soledad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #0a1628;
+            --navy2: #112240;
+            --gold: #f5c842;
+            --green: #1a7a47;
+            --green2: #0e5c34;
+            --orange: #e67e22;
+            --red: #c0392b;
+            --text: #e8e0d0;
+            --muted: #8da0b3;
+            --card-bg: rgba(17, 34, 64, 0.85);
+            --border: rgba(245, 200, 66, 0.18);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--navy);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* fondo decorativo */
+        .bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(26,122,71,0.2), transparent 70%);
+        }
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: linear-gradient(rgba(245,200,66,0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(245,200,66,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* header y navegación */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 12px 30px;
+            background: rgba(10,22,40,0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .header-logo img {
+            height: 52px;
+            width: auto;
+        }
+        .nav-desktop {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .nav-desktop a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 60px;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .nav-desktop a:hover {
+            color: var(--gold);
+            background: rgba(245,200,66,0.08);
+        }
+        .menu-toggle {
+            display: none;
+            background: rgba(245,200,66,0.1);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: var(--gold);
+        }
+        .mobile-nav {
+            display: none;
+            flex-direction: column;
+            background: rgba(10,22,40,0.98);
+            backdrop-filter: blur(20px);
+            width: 100%;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            padding: 20px;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            z-index: 999;
+        }
+        .mobile-nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            padding: 12px;
+            text-align: center;
+            border-radius: 60px;
+        }
+        .mobile-nav.open {
+            display: flex;
+        }
+
+        /* hero */
+        .hero {
+            padding: 80px 30px 60px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 50px;
+            align-items: center;
+        }
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(245,200,66,0.1);
+            border: 1px solid rgba(245,200,66,0.3);
+            color: var(--gold);
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        .hero h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .hero h1 span {
+            background: linear-gradient(90deg, var(--gold), var(--orange));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero-desc {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            max-width: 540px;
+        }
+        .hero-pills {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .pill-green {
+            background: var(--green);
+            color: white;
+        }
+        .pill-gold {
+            background: rgba(245,200,66,0.12);
+            border: 1px solid rgba(245,200,66,0.35);
+            color: var(--gold);
+        }
+        .hero-badge {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .hero-badge-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(245,200,66,0.2);
+            animation: spin 20s linear infinite;
+        }
+        .hero-badge-inner {
+            position: absolute;
+            inset: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--green2), var(--green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero-badge-inner i {
+            font-size: 4rem;
+            color: white;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* stats */
+        .stats-bar {
+            background: rgba(17,34,64,0.7);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            max-width: 1300px;
+            margin: 0 auto 60px;
+            padding: 20px 30px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            backdrop-filter: blur(8px);
+        }
+        .stat {
+            text-align: center;
+            border-right: 1px solid var(--border);
+        }
+        .stat:last-child {
+            border-right: none;
+        }
+        .stat-num {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        /* secciones generales */
+        .section {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 50px 25px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--green);
+            letter-spacing: 0.1em;
+        }
+        .section-tag::before {
+            content: '';
+            width: 24px;
+            height: 2px;
+            background: var(--green);
+        }
+        .section-title {
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            font-weight: 700;
+            color: white;
+        }
+        .section-title em {
+            font-style: normal;
+            color: var(--gold);
+        }
+        .toggle-section-btn {
+            background: rgba(245,200,66,0.1);
+            border: 1px solid var(--border);
+            border-radius: 60px;
+            padding: 6px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gold);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .collapsible-content {
+            transition: 0.2s;
+        }
+        .collapsible-content.collapsed {
+            display: none;
+        }
+
+        /* cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            transition: 0.2s;
+        }
+        .card-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+        }
+        .icon-green { background: rgba(26,122,71,0.2); color: #4caf82; }
+        .icon-gold { background: rgba(245,200,66,0.12); color: var(--gold); }
+        .icon-orange { background: rgba(230,126,34,0.15); color: var(--orange); }
+        .icon-red { background: rgba(192,57,43,0.15); color: #e74c3c; }
+        .card h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: white;
+        }
+        .card p, .card li {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .badge-list span {
+            background: rgba(245,200,66,0.1);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: var(--gold);
+        }
+        .grid-2cols {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+        .info-block {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+        }
+        .info-block h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.1rem;
+            color: var(--gold);
+            margin-bottom: 16px;
+        }
+        .phase-timeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .phase {
+            background: rgba(10,22,40,0.7);
+            border-left: 3px solid var(--gold);
+            padding: 12px 16px;
+            border-radius: 16px;
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+        /* emergencia */
+        .emergency-banner {
+            background: rgba(192,57,43,0.2);
+            backdrop-filter: blur(8px);
+            border: 2px solid var(--orange);
+            border-radius: 32px;
+            padding: 24px;
+        }
+        .emergency-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0,0,0,0.4);
+            padding: 12px 16px;
+            border-radius: 28px;
+            margin-bottom: 12px;
+        }
+        .contact-item i {
+            font-size: 1.4rem;
+            color: var(--gold);
+            width: 32px;
+        }
+        .warn-box {
+            background: rgba(0,0,0,0.6);
+            border-left: 5px solid var(--orange);
+            padding: 20px;
+            border-radius: 24px;
+        }
+
+        /* imágenes con pestañas */
+        .img-tab-section, .single-img-card {
+            background: rgba(17,34,64,0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .img-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .img-tabs, .floor-tabs {
+            display: flex;
+            gap: 10px;
+        }
+        .img-tab-btn, .tab-btn {
+            background: rgba(245,200,66,0.12);
+            border: 1px solid var(--border);
+            border-radius: 60px;
+            padding: 6px 18px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 0.8rem;
+        }
+        .img-tab-btn.active, .tab-btn.active {
+            background: var(--gold);
+            color: var(--navy);
+            border-color: var(--gold);
+        }
+        .img-wrapper {
+            text-align: center;
+            background: #0b1424;
+            padding: 16px;
+            border-radius: 24px;
+            margin: 10px 0;
+        }
+        .img-wrapper img {
+            max-width: 100%;
+            border-radius: 20px;
+        }
+        .instruction-note {
+            background: rgba(245,200,66,0.1);
+            padding: 10px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 12px;
+        }
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .leg-item {
+            background: rgba(0,0,0,0.5);
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .instructions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .inst-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .inst-card ul {
+            margin-left: 18px;
+            margin-top: 8px;
+        }
+        .big {
+            font-size: 2rem;
+        }
+
+        /* footer */
+        footer {
+            background: rgba(5,12,25,0.95);
+            border-top: 1px solid var(--border);
+            padding: 40px 20px 30px;
+            text-align: center;
+            margin-top: 60px;
+        }
+        .motto {
+            font-family: 'Sora', sans-serif;
+            color: var(--gold);
+            margin: 16px 0;
+        }
+        .float-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange), var(--red));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 500;
+        }
+
+        /* responsive */
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-pills {
+                justify-content: center;
+            }
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+                margin: 0 20px 40px;
+            }
+            .nav-desktop {
+                display: none;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            .emergency-inner {
+                grid-template-columns: 1fr;
+            }
+            .section {
+                padding: 40px 20px;
+            }
+        }
+        @media (max-width: 550px) {
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+            .stat {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="grid-overlay"></div>
+
+<header>
+    <div class="header-logo">
+        <img src="logo Alcaldía.png" alt="Alcaldía de Soledad" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%231a7a47%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23f5c842%22%20text-anchor%3D%22middle%22%20dy%3D%22.3em%22%3ESoledad%3C%2Ftext%3E%3C%2Fsvg%3E';">
+    </div>
+    <div class="menu-toggle" id="hamburgerBtn"><i class="fas fa-bars"></i></div>
+    <nav class="nav-desktop">
+        <a href="#inicio">Inicio</a>
+        <a href="#mision-vision">Misión/Visión</a>
+        <a href="#talento">Talento Humano</a>
+        <a href="#prestaciones">Prestaciones</a>
+        <a href="#evaluacion">Evaluación</a>
+        <a href="#emergencia">Emergencia</a>
+        <a href="#evacuacion">Evacuación</a>
+        <a href="#documentos">Documentos</a>
+    </nav>
+    <div class="mobile-nav" id="mobileNav">
+        <a href="#inicio">Inicio</a>
+        <a href="#mision-vision">Misión/Visión</a>
+        <a href="#talento">Talento Humano</a>
+        <a href="#prestaciones">Prestaciones</a>
+        <a href="#evaluacion">Evaluación</a>
+        <a href="#emergencia">Emergencia</a>
+        <a href="#evacuacion">Evacuación</a>
+        <a href="#documentos">Documentos</a>
+    </div>
+</header>
+
+<!-- HERO -->
+<section id="inicio" class="hero">
+    <div class="hero-inner">
+        <div>
+            <div class="hero-eyebrow"><i class="fas fa-chalkboard-user"></i> PROGRAMA DE INDUCCIÓN Y REINDUCCIÓN</div>
+            <h1>Bienvenidos a la <span>Alcaldía de Soledad</span></h1>
+            <p class="hero-desc">Conoce nuestra identidad institucional, derechos, deberes, beneficios y herramientas para tu desarrollo como servidor público. Este programa fortalece la integración, la cultura organizacional y el compromiso con nuestra comunidad.</p>
+            <div class="hero-pills"><span class="pill pill-green"><i class="fas fa-hand-sparkles"></i> Integración</span><span class="pill pill-gold"><i class="fas fa-chart-line"></i> Desarrollo continuo</span></div>
+        </div>
+        <div class="hero-badge"><div class="hero-badge-ring"></div><div class="hero-badge-inner"><i class="fas fa-landmark"></i></div></div>
+    </div>
+</section>
+
+<div class="stats-bar">
+    <div class="stat"><span class="stat-num">+305</span><span class="stat-label">Servidores + contratistas</span></div>
+    <div class="stat"><span class="stat-num">5+</span><span class="stat-label">Programas TH</span></div>
+    <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Cobertura prestacional</span></div>
+    <div class="stat"><span class="stat-num">+8</span><span class="stat-label"> Beneficios para los funcionarios </span></div>
+</div>
+
+<!-- MISIÓN Y VISIÓN (PDT) -->
+<div class="section" id="mision-vision">
+    <div class="section-header">
+        <div><div class="section-tag"><i class="fas fa-bullseye"></i> Identidad institucional</div><h2 class="section-title">Misión, <em>Visión</em> y Valores</h2></div>
+        <button class="toggle-section-btn" data-target="collapse-mvv"><i class="fas fa-chevron-up"></i> Ocultar</button>
+    </div>
+    <div id="collapse-mvv" class="collapsible-content">
+        <div class="cards-grid">
+            <div class="card"><div class="card-icon-wrap icon-green"><i class="fas fa-flag-checkered"></i></div><h3>Misión (PDT)</h3><p>El PDT es un instrumento de planificación con el liderazgo de la administración que permite a todos los habitantes de la ciudad participar activamente y ejercer control social a la gestión pública de la Alcaldía de Soledad. Se garantiza el cumplimiento de programas y proyectos, potencializando al individuo como agente activo en el desarrollo integral, la gobernanza y gobernabilidad del territorio.</p></div>
+            <div class="card"><div class="card-icon-wrap icon-gold"><i class="fas fa-eye"></i></div><h3>Visión (PDT 2028)</h3><p>Ser una ciudad líder en desarrollo integral, inteligente y competitiva, garantizando seguridad ciudadana, protección de derechos humanos, transformación territorial y fortalecimiento familiar. Para 2028, Soledad será referente en acceso equitativo a servicios, justicia social, crecimiento económico y protección ambiental basada en los ODS.</p></div>
+            <div class="card"><div class="card-icon-wrap icon-orange"><i class="fas fa-gem"></i></div><h3>Valores Corporativos</h3><div class="badge-list"><span>DILIGENCIA</span><span>RESPETO</span><span>HONESTIDAD</span><span>JUSTICIA</span><span>COMPROMISO</span></div><p>Estos valores guían nuestro actuar diario.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- DOCUMENTOS: DEPENDENCIAS (dos imágenes con tabs) + ORGANIGRAMA -->
+<div class="section" id="documentos">
+    <div class="section-header">
+        <div><div class="section-tag"><i class="fas fa-image"></i> Estructura visual</div><h2 class="section-title">Cuadro de <em>Dependencias</em> y Organigrama</h2></div>
+        <button class="toggle-section-btn" data-target="collapse-docs"><i class="fas fa-chevron-up"></i> Ocultar</button>
+    </div>
+    <div id="collapse-docs" class="collapsible-content">
+        <!-- Dependencias con pestañas -->
+        <div class="img-tab-section">
+            <div class="img-header">
+                <h3><i class="fas fa-building"></i> Cuadro de Dependencias</h3>
+                <div class="img-tabs">
+                    <button class="img-tab-btn active" data-img-group="deps" data-img="1">Versión 1</button>
+                    <button class="img-tab-btn" data-img-group="deps" data-img="2">Versión 2</button>
+                </div>
+            </div>
+            <div class="img-wrapper">
+                <img id="deps-img-1" src="dependencias-1.png" alt="Dependencias v1" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22%231a2a3a%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23f5c842%22%20text-anchor%3D%22middle%22%3EDependencias%20v1%3C%2Ftext%3E%3C%2Fsvg%3E';">
+                <img id="deps-img-2" src="dependencias-2.png" alt="Dependencias v2" style="display:none;" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22%231a2a3a%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23f5c842%22%20text-anchor%3D%22middle%22%3EDependencias%20v2%3C%2Ftext%3E%3C%2Fsvg%3E';">
+            </div>
+        </div>
+
+        <!-- Organigrama (imagen única) -->
+        <div class="single-img-card">
+            <h3><i class="fas fa-sitemap"></i> Organigrama</h3>
+            <div class="img-wrapper">
+                <img id="organigrama-img" src="organigrama.png" alt="Organigrama" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22%231a2a3a%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23f5c842%22%20text-anchor%3D%22middle%22%3EOrganigrama%3C%2Ftext%3E%3C%2Fsvg%3E';">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TALENTO HUMANO -->
+<div class="section" id="talento">
+    <div class="section-header"><div><div class="section-tag"><i class="fas fa-chalkboard-user"></i> Gestión del Talento</div><h2 class="section-title">Plan Estratégico de <em>Talento Humano</em></h2></div><button class="toggle-section-btn" data-target="collapse-th"><i class="fas fa-chevron-up"></i> Ocultar</button></div>
+    <div id="collapse-th" class="collapsible-content">
+        <div class="cards-grid">
+            <div class="card"><div class="card-icon-wrap icon-green"><i class="fas fa-heart"></i></div><h3>Bienestar Social e Incentivos</h3><p>Calidad de vida, integración y reconocimiento.</p></div>
+            <div class="card"><div class="card-icon-wrap icon-gold"><i class="fas fa-graduation-cap"></i></div><h3>Plan Institucional de Capacitación (PIC)</h3><p>Formación para fortalecer competencias.</p></div>
+            <div class="card"><div class="card-icon-wrap icon-orange"><i class="fas fa-chart-line"></i></div><h3>Previsión de Personal</h3><p>Planeación estratégica del talento humano.</p></div>
+            <div class="card"><div class="card-icon-wrap icon-red"><i class="fas fa-briefcase"></i></div><h3>Plan Anual de Vacantes</h3><p>Gestión de cargos disponibles.</p></div>
+            <div class="card"><div class="card-icon-wrap icon-green"><i class="fas fa-shield-alt"></i></div><h3>Plan Anual de SST</h3><p>Ambientes seguros y saludables.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- PRESTACIONES Y BENEFICIOS (resumido pero completo) -->
+<div class="section" id="prestaciones">
+    <div class="section-header"><div><div class="section-tag"><i class="fas fa-coins"></i> Remuneración integral</div><h2 class="section-title">Salario, <em>Prestaciones</em> y Beneficios</h2></div><button class="toggle-section-btn" data-target="collapse-prest"><i class="fas fa-chevron-up"></i> Ocultar</button></div>
+    <div id="collapse-prest" class="collapsible-content">
+        <div class="grid-2cols">
+            <div class="info-block"><h3>Prestaciones Sociales</h3><ul><li>Prima de Servicio: 50% salario (julio)</li><li>Prima de Navidad: 1 mes (diciembre)</li><li>Auxilio de cesantías: 100% salario anual</li><li>Bonificación por Servicio: 35% al año de posesión</li><li>Subsidio Familiar: Cajacopi</li></ul></div>
+            <div class="info-block"><h3>Vacaciones</h3><ul><li>15 días hábiles anuales</li><li>Prima de Vacaciones: 15 días de salario</li><li>Bonificación de Recreación: 2 días de asignación básica</li></ul></div>
+        </div>
+        <div style="margin-top:30px;"><h3 style="color:var(--gold);">Beneficios adicionales</h3><div class="cards-grid"><div class="card"><h3>Antigüedad</h3><p>2.5 SMLV (5-15 años) / 3 SMLV (≥20 años)</p></div><div class="card"><h3>Educación</h3><p>50% matrícula pregrado/posgrado</p></div><div class="card"><h3>Óptico</h3><p>65% SMLV para lentes</p></div><div class="card"><h3>Incapacidades</h3><p>100% salario primeros 90 días</p></div><div class="card"><h3>Excelencia académica</h3><p>2 SMLMV para hijos destacados</p></div><div class="card"><h3>Necesidades especiales</h3><p>1 SMLMV anual</p></div><div class="card"><h3>Nacimiento</h3><p>1 SMLMV por hijo</p></div><div class="card"><h3>Funerario</h3><p>2 SMLMV familiar / 3 SMLMV funcionario</p></div></div><div class="info-block" style="margin-top:20px;"><p><i class="fas fa-calendar-alt"></i> Nota: Formatos primeros 10 días de cada mes (excepto funerario).</p></div></div>
+    </div>
+</div>
+
+<!-- PERMISOS -->
+<div class="section"><div class="section-header"><div><div class="section-tag"><i class="fas fa-briefcase"></i> Permisos</div><h2 class="section-title">Permisos y <em>licencias</em></h2></div><button class="toggle-section-btn" data-target="collapse-permisos"><i class="fas fa-chevron-up"></i> Ocultar</button></div><div id="collapse-permisos" class="collapsible-content"><div class="info-block"><p>Permisos remunerados por calamidad doméstica, asuntos personales justificados, licencias de maternidad/paternidad, entre otros. Consulte Talento Humano.</p></div></div></div>
+
+<!-- EVALUACIÓN -->
+<div class="section" id="evaluacion"><div class="section-header"><div><div class="section-tag"><i class="fas fa-chart-line"></i> Gestión del desempeño</div><h2 class="section-title">Evaluación de <em>Desempeño</em></h2></div><button class="toggle-section-btn" data-target="collapse-eval"><i class="fas fa-chevron-up"></i> Ocultar</button></div><div id="collapse-eval" class="collapsible-content"><div class="info-block"><h3>Acuerdo 617 de 2018 (CNSC)</h3><p>Evalúa cumplimiento de funciones, metas, comportamientos y genera insumos para estímulos.</p></div><div class="phase-timeline"><div class="phase"><strong>1. Concertación</strong><br>15 días hábiles</div><div class="phase"><strong>2. Seguimiento</strong><br>Revisión de metas</div><div class="phase"><strong>3. Semestrales</strong><br>Feb-Jul / Ago-Ene</div><div class="phase"><strong>4. Definitiva</strong><br>Calificación anual</div></div><div class="grid-2cols" style="margin-top:20px;"><div class="info-block"><h3>Funcionales (85%)</h3><p>Metas e indicadores del cargo.</p></div><div class="info-block"><h3>Comportamentales (15%)</h3><p>Responsabilidad, trabajo en equipo, innovación.</p></div></div></div></div>
+
+<!-- EMERGENCIA -->
+<section id="emergencia" class="section">
+    <div class="section-header"><div class="section-tag" style="color:var(--orange);"><i class="fas fa-circle-exclamation"></i> Protocolo de emergencia</div><h2 class="section-title">¿Qué hacer en caso de <em>accidente</em>?</h2></div>
+    <div class="emergency-banner">
+        <div class="emergency-inner">
+            <div><i class="fas fa-phone-alt big"></i><h2>Contacto inmediato</h2>
+                <div class="contact-item"><i class="fas fa-phone-square-alt"></i><p><strong>Línea de emergencia:</strong><br>6053197938 · 018000511414</p></div>
+                <div class="contact-item"><i class="fas fa-hospital"></i><p><strong>IPS:</strong> Hospital Universidad del Norte</p></div>
+                <div class="contact-item"><i class="fas fa-envelope"></i><p>sst-alcaldía@soledad-atlántico.gov.co</p></div>
+                <div class="contact-item"><i class="fas fa-shield-halved"></i><p><strong>ARL Sura</strong> · Cobertura integral</p></div>
+            </div>
+            <div class="warn-box"><h4><i class="fas fa-triangle-exclamation"></i> Importancia de reportar</h4><p>Activa atención médica inmediata, garantiza cobertura ARL, investiga causas y evita recurrencias.</p><br><p><strong style="color:#ff9f9f;">No reportar afecta tu protección legal y médica.</strong></p><br><p>Cada reporte es un paso hacia entornos más seguros.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- EVACUACIÓN Y PLANOS -->
+<section id="evacuacion" class="section">
+    <div class="section-header"><div class="section-tag" style="color:var(--green);"><i class="fas fa-route"></i> Plano oficial</div><h2 class="section-title">Plan de <em>Evacuación</em></h2></div>
+    <div class="img-tab-section" style="margin-bottom: 0;">
+        <div class="img-header">
+            <h3><i class="fas fa-map-marked-alt"></i> Plano de Evacuación</h3>
+            <div class="floor-tabs">
+                <button class="tab-btn active" data-floor="1">Versión 1</button>
+                <button class="tab-btn" data-floor="2">Versión 2</button>
+            </div>
+        </div>
+        <div class="img-wrapper">
+            <img id="floor-img-1" src="imd-1.jpeg" alt="Plano evacuación v1" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22%231a2a3a%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23f5c842%22%20text-anchor%3D%22middle%22%3EPlano%20v1%3C%2Ftext%3E%3C%2Fsvg%3E';">
+            <img id="floor-img-2" src="imd-2.jpeg" alt="Plano evacuación v2" style="display:none;" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22600%22%20height%3D%22300%22%20fill%3D%22%231a2a3a%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23f5c842%22%20text-anchor%3D%22middle%22%3EPlano%20v2%3C%2Ftext%3E%3C%2Fsvg%3E';">
+        </div>
+        <div class="legend-row">
+            <div class="leg-item"><i class="fas fa-lightbulb"></i> Luz emergencia</div>
+            <div class="leg-item"><i class="fas fa-fire-extinguisher"></i> Extintores</div>
+            <div class="leg-item"><i class="fas fa-arrow-right"></i> Recorrido evacuación</div>
+            <div class="leg-item"><i class="fas fa-door-open"></i> Salida emergencia</div>
+            <div class="leg-item"><i class="fas fa-people-arrows"></i> Punto encuentro</div>
+        </div>
+        <div class="instruction-note"><i class="fas fa-image"></i> Guarde los planos como <strong>imd-1.jpeg</strong> y <strong>imd-2.jpeg</strong> en la misma carpeta.</div>
+    </div>
+    <div class="instructions-grid">
+        <div class="inst-card"><h4><i class="fas fa-list-check"></i> Instrucciones generales</h4><ul><li>Identifique ruta más cercana</li><li>No usar ascensores</li><li>Diríjase al punto de encuentro</li><li>Ayude a personas con movilidad reducida</li></ul></div>
+        <div class="inst-card"><h4><i class="fas fa-fire"></i> Incendio</h4><ul><li>No abra puertas calientes</li><li>Desplácese agachado si hay humo</li><li>Active alarma inmediatamente</li></ul></div>
+        <div class="inst-card"><h4><i class="fas fa-mountain"></i> Sismo</h4><ul><li>Protéjase bajo estructura firme</li><li>Al finalizar, evacúe siguiendo rutas</li><li>Aléjese de ventanas</li></ul></div>
+        <div class="inst-card"><h4><i class="fas fa-flag-checkered"></i> Punto de encuentro</h4><ul><li>Parqueadero Sur (zona segura)</li><li>Realice conteo de personal</li><li>Espere instrucciones de brigadistas</li></ul></div>
+    </div>
+</section>
+
+<footer>
+    <div class="divider"></div>
+    <p>Alcaldía Municipal de Soledad · Secretaría de Talento Humano</p>
+    <p>Programa de Inducción y Reinducción · Cultura organizacional</p>
+    <p class="motto">“Compromiso, transparencia y bienestar para construir el Soledad que soñamos”</p>
+    <p>📧 talentohumano@soledad-atlantico.gov.co · 📞 605 319 79 38</p>
+    <p>Horario: L-J 7:30am-4:30pm · V 8:00am-4:00pm</p>
+</footer>
+<div class="float-btn" onclick="alert('📌 Soporte: Secretaría de Talento Humano al 6053197938')"><i class="fas fa-headset"></i></div>
+
+<script>
+    // toggle secciones
+    document.querySelectorAll('.toggle-section-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const targetId = this.getAttribute('data-target');
+            const targetDiv = document.getElementById(targetId);
+            if(targetDiv) {
+                if(targetDiv.classList.contains('collapsed')) {
+                    targetDiv.classList.remove('collapsed');
+                    this.innerHTML = '<i class="fas fa-chevron-up"></i> Ocultar';
+                } else {
+                    targetDiv.classList.add('collapsed');
+                    this.innerHTML = '<i class="fas fa-chevron-down"></i> Mostrar';
+                }
+            }
+        });
+    });
+    // mobile menu
+    const hamburger = document.getElementById('hamburgerBtn');
+    const mobileNav = document.getElementById('mobileNav');
+    if(hamburger) hamburger.addEventListener('click', () => mobileNav.classList.toggle('open'));
+    document.querySelectorAll('.mobile-nav a').forEach(link => link.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+    // smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            if(href && href !== '#') {
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if(target) target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+
+    // tabs para dependencias (dos imágenes)
+    const depsBtns = document.querySelectorAll('.img-tab-btn[data-img-group="deps"]');
+    const depsImg1 = document.getElementById('deps-img-1');
+    const depsImg2 = document.getElementById('deps-img-2');
+    if(depsBtns.length && depsImg1 && depsImg2) {
+        const setActiveDep = (active) => {
+            depsBtns.forEach(btn => btn.classList.remove('active'));
+            active.classList.add('active');
+            if(active.getAttribute('data-img') === '1') {
+                depsImg1.style.display = 'block';
+                depsImg2.style.display = 'none';
+            } else {
+                depsImg1.style.display = 'none';
+                depsImg2.style.display = 'block';
+            }
+        };
+        depsBtns.forEach(btn => btn.addEventListener('click', () => setActiveDep(btn)));
+        depsImg1.style.display = 'block';
+        depsImg2.style.display = 'none';
+    }
+
+    // tabs para evacuación (planos)
+    const floorBtn1 = document.querySelector('.tab-btn[data-floor="1"]');
+    const floorBtn2 = document.querySelector('.tab-btn[data-floor="2"]');
+    const floorImg1 = document.getElementById('floor-img-1');
+    const floorImg2 = document.getElementById('floor-img-2');
+    if(floorBtn1 && floorBtn2 && floorImg1 && floorImg2) {
+        const setActiveFloor = (active) => {
+            [floorBtn1, floorBtn2].forEach(btn => btn.classList.remove('active'));
+            active.classList.add('active');
+            if(active.getAttribute('data-floor') === '1') {
+                floorImg1.style.display = 'block';
+                floorImg2.style.display = 'none';
+            } else {
+                floorImg1.style.display = 'none';
+                floorImg2.style.display = 'block';
+            }
+        };
+        floorBtn1.addEventListener('click', () => setActiveFloor(floorBtn1));
+        floorBtn2.addEventListener('click', () => setActiveFloor(floorBtn2));
+        floorImg1.style.display = 'block';
+        floorImg2.style.display = 'none';
+    }
+</script>
+</body>
+</html>
